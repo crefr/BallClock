@@ -12,6 +12,7 @@
 #include "settings.h"
 #include "piezo_player.h"
 #include "running.h"
+#include "hall_handler.h"
 
 Servo servo_left;
 Servo servo_right;
@@ -22,6 +23,10 @@ void setup() {
 
     matrix.begin();
 
+    hall_sensors_setup();
+
+    /* ============================================== */
+    /* Явно выделяем аппаратный таймер для работы сервоприводов */
     ESP32PWM::allocateTimer(1);
     servo_left.attach(SERVO_2);
     servo_right.attach(SERVO_3);

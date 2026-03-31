@@ -41,7 +41,7 @@ void Alarm::tick() {
         played_today = false;
     }
 
-    if (ringing && (balls[1].last_state + balls[2].last_state) == 2) {
+    if (ringing && (balls[0].last_state + balls[1].last_state) == 2) {
         stop();
         Serial.printf("Stopping alarm\n");
         return;

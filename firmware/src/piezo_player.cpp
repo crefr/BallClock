@@ -172,7 +172,14 @@ piezo_song Home = {
     .bpm = 90
 };
 
+#define PIEZO_LEDC_CHANNEL 3
+#define PIEZO_PWM_FREQ     40000
+#define PIEZO_LEDC_RES     8
+
 void piezo_player::setup() {
+    ledcSetup(PIEZO_LEDC_CHANNEL, PIEZO_PWM_FREQ, 8);
+    ledcAttachPin(PIEZO_PIN, PIEZO_LEDC_CHANNEL);
+    ledcWrite(PIEZO_LEDC_CHANNEL, 0);
 }
 
 void piezo_player::play() {
@@ -182,32 +189,50 @@ void piezo_player::play() {
 }
 
 void piezo_player::tick() {
-    if (!playing) return;
+    if (!playing) {
+        ledcWrite(PIEZO_LEDC_CHANNEL, 0);
+        return;
+    }
 
     if (current_note >= current_song.len) {
         if (!loop) {
             playing = false;
+            ledcWrite(PIEZO_LEDC_CHANNEL, 0);
+            return;
         }
         current_note = 0;
-        return;
     }
 
-    long cur_time = millis();
-    if (cur_time - time > current_note_pause) {
-        current_duration = ((60000.f * 4) / current_song.bpm) * current_song.note_durations[current_note];
+    unsigned long cur_time = millis();
 
-        tone(PIEZO_PIN, current_song.melody[current_note]*current_song.pitch, current_duration);
-        current_note_pause = current_duration * 1.03;
+    if (cur_time - time >= current_note_pause) {
+        current_duration = ((60000.0f * 4) / current_song.bpm) * current_song.note_durations[current_note];
+
+        float frequency = current_song.melody[current_note] * current_song.pitch;
+
+        if (frequency > 0) {
+            ledcWriteTone(PIEZO_LEDC_CHANNEL, frequency);
+        } else {
+            ledcWrite(PIEZO_LEDC_CHANNEL, 0);
+        }
+
+        current_note_pause = current_duration;
         current_note++;
         time = cur_time;
     }
+
+    if (cur_time - time >= current_duration) {
+        ledcWrite(PIEZO_LEDC_CHANNEL, 0);
+    }
 }
+
 
 void piezo_player::stop() {
     playing = false;
     current_note = 0;
+    ledcWrite(PIEZO_LEDC_CHANNEL, 0);
 }
 
 piezo_player pieza;
 
-LP_TICKER([]() {pieza.tick();} );
+LP_TICKER([]() { pieza.tick(); } );

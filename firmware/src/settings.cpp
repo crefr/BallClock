@@ -203,8 +203,10 @@ static void build(sets::Builder& b) {
         if (b.Switch(kk::night_mode, "Включен")) b.reload();
 
         if (db[kk::night_mode]) {
+            b.Time(kk::night_start_time, "Старт");
+            b.Time(kk::night_end_time, "Конец");
             b.Color(kk::night_color, "Цвет");
-            b.Slider(kk::night_trsh, "Порог", 0, 1023);
+            // b.Slider(kk::night_trsh, "Порог", 0, 1023);
         }
     }
     {
@@ -297,6 +299,8 @@ LP_TICKER([]() {
         db.init(kk::night_mode, false);
         db.init(kk::night_color, 0xff0000);
         db.init(kk::night_trsh, 50);
+        db.init(kk::night_start_time, 0);
+        db.init(kk::night_end_time, 0);
 
         db.init(kk::clock_style, 1);
         db.init(kk::clock_color, 0xffffff);

@@ -41,6 +41,8 @@ DB_KEYS(
     night_mode,
     night_color,
     night_trsh,
+    night_start_time,
+    night_end_time,
 
     clock_style,
     clock_color,

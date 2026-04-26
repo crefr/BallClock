@@ -225,14 +225,28 @@ extern RunningGFX * running_str_ptr;
 LP_TIMER_("redraw", 50, []() {
     Looper.thisTimer()->restart(50);
 
+    bool night_mode = false;
+    if (db[kk::night_mode]) {
+        Datime dt = NTP;
+        int day_secs = dt.daySeconds();
+        int start = db[kk::night_start_time].toInt();
+        int end   = db[kk::night_end_time].toInt();
+
+        night_mode = (start <= end)
+            ? (day_secs >= start && day_secs <= end)
+            : (day_secs >= start || day_secs <= end);
+    }
+
     applyBright();
-    matrix.setColor24(db[kk::night_mode] ? db[kk::night_color] : db[kk::clock_color]);
+    matrix.setColor24(night_mode ? db[kk::night_color] : db[kk::clock_color]);
 
     switch (db[kk::mode].toInt()) {
         case 0: {   // clock mode
             // we do not have photo sensor
             // if (db[kk::night_mode] && photo.getFilt() < db[kk::night_trsh].toInt()) {
-            if (db[kk::night_mode]) {
+
+
+            if (night_mode) {
                 matrix.clear();
                 drawClock();
             } else {

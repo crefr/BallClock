@@ -196,6 +196,9 @@ static void build(sets::Builder& b) {
         } else {
             b.Slider(kk::bright, "Яркость", 0, 255);
         }
+
+        b.Slider(kk::clock_fade_period, "Время затухания точек", 0, 1000);
+        b.Slider(kk::clock_dots_active_period, "Время активных точек", 0, 10000);
     }
     {
         sets::Group g(b, "Ночной режим");
@@ -304,6 +307,8 @@ LP_TICKER([]() {
 
         db.init(kk::clock_style, 1);
         db.init(kk::clock_color, 0xffffff);
+        db.init(kk::clock_fade_period, 100);
+        db.init(kk::clock_dots_active_period, 400);
 
         db.init(kk::back_mode, 1);
         db.init(kk::back_pal, 0);

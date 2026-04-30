@@ -46,6 +46,8 @@ DB_KEYS(
 
     clock_style,
     clock_color,
+    clock_fade_period, // fade in/out for dots in ms
+    clock_dots_active_period, // active period of dots in ms
 
     back_mode,  // 0 none, 1 grad, 2 perlin
     back_pal,

@@ -58,29 +58,73 @@ static void applyBright() {
 #define DOT_FADE_PRD 100
 #define DOT_ACTIVE_PRD 400
 
-static void dots(int x1, int x2) {
-    uint32_t color = matrix.getColor24();
+static void dots_synced(int x1, int x2) {
+    uint32_t color = matrix.getColor24(); // background
     uint32_t color1 = matrix.getLED(x1, 2);
     uint32_t color2 = matrix.getLED(x2, 4);
-    uint16_t ms = NTP.ms();
 
-    switch (ms) {
-        case 0 ... DOT_FADE_PRD - 1:
-            color1 = (uint32_t)blend(color1, color, ms * 255 / DOT_FADE_PRD);
-            color2 = (uint32_t)blend(color2, color, ms * 255 / DOT_FADE_PRD);
-            break;
+    uint16_t ms = NTP.ms() + NTP.second() * 1000;
 
-        case DOT_FADE_PRD ... DOT_FADE_PRD + DOT_ACTIVE_PRD - 1:
-            color2 = color1 = color;
-            break;
+    uint16_t fade_prd = db[kk::clock_fade_period];
+    // fade_prd ... 0.5s fade_prd ... 1s
+    // fade_out inactive fade_in active
 
-        case DOT_FADE_PRD + DOT_ACTIVE_PRD... DOT_ACTIVE_PRD + DOT_FADE_PRD * 2:
-            color1 = (uint32_t)blend(color1, color, (DOT_ACTIVE_PRD + DOT_FADE_PRD * 2 - ms) * 255 / DOT_FADE_PRD);
-            color2 = (uint32_t)blend(color2, color, (DOT_ACTIVE_PRD + DOT_FADE_PRD * 2 - ms) * 255 / DOT_FADE_PRD);
-            break;
+    //! ANIMATION CYCLE = 1 SEC
 
-        default:
-            break;
+    const uint16_t half_period = 500;
+
+    if (ms < fade_prd ) {
+        // fade out
+        fract8 blend_factor = ms * 255 / fade_prd;
+        color1 = (uint32_t)blend(color1, color, blend_factor);
+        color2 = (uint32_t)blend(color2, color, blend_factor);
+    } else if (ms < half_period) {
+        // inactive
+        color2 = color1 = color;
+    } else if (ms < half_period + fade_prd) {
+        // fade in
+        fract8 blend_factor = (half_period + fade_prd - ms) * 255 / fade_prd;
+        color1 = (uint32_t)blend(color1, color, blend_factor);
+        color2 = (uint32_t)blend(color2, color, blend_factor);
+    }
+
+    matrix.setLED(x1, 2, color1);
+    matrix.setLED(x2, 4, color2);
+}
+
+static void dots(int x1, int x2) {
+    uint32_t color = matrix.getColor24(); // background
+    uint32_t color1 = matrix.getLED(x1, 2);
+    uint32_t color2 = matrix.getLED(x2, 4);
+
+    uint16_t fade_prd = db[kk::clock_fade_period];
+    uint16_t active_prd = db[kk::clock_dots_active_period];
+
+    uint16_t period = (fade_prd + active_prd) * 2;
+
+    static uint32_t rel_ms = 0;
+
+    static uint32_t last_ms = millis();
+    uint32_t cur_ms = millis();
+
+    rel_ms += cur_ms - last_ms;
+    last_ms = cur_ms;
+    while (rel_ms > period) rel_ms -= period;
+
+
+    if (rel_ms < fade_prd ) {
+        // fade out
+        fract8 blend_factor = rel_ms * 255 / fade_prd;
+        color1 = (uint32_t)blend(color1, color, blend_factor);
+        color2 = (uint32_t)blend(color2, color, blend_factor);
+    } else if (rel_ms < fade_prd + active_prd) {
+        // inactive
+        color2 = color1 = color;
+    } else if (rel_ms < active_prd + 2 * fade_prd) {
+        // fade in
+        fract8 blend_factor = (active_prd + 2 * fade_prd - rel_ms) * 255 / fade_prd;
+        color1 = (uint32_t)blend(color1, color, blend_factor);
+        color2 = (uint32_t)blend(color2, color, blend_factor);
     }
 
     matrix.setLED(x1, 2, color1);

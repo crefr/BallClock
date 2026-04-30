@@ -172,12 +172,12 @@ piezo_song Home = {
     .bpm = 90
 };
 
-#define PIEZO_LEDC_CHANNEL 3
+#define PIEZO_LEDC_CHANNEL 4 // timer 2
 #define PIEZO_PWM_FREQ     40000
 #define PIEZO_LEDC_RES     8
 
 void piezo_player::setup() {
-    ledcSetup(PIEZO_LEDC_CHANNEL, PIEZO_PWM_FREQ, 8);
+    ledcSetup(PIEZO_LEDC_CHANNEL, PIEZO_PWM_FREQ, PIEZO_LEDC_RES);
     ledcAttachPin(PIEZO_PIN, PIEZO_LEDC_CHANNEL);
     ledcWrite(PIEZO_LEDC_CHANNEL, 0);
 }

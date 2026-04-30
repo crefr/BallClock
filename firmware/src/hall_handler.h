@@ -2,7 +2,7 @@
 #include "servo_handler.h"
 
 const int hall_treshold = 1024; // 4096 - no magnetic field ; 0 - max field
-const int close_wait_time = 2500; // ms
+const long close_wait_time = 2500; // ms
 
 void hall_sensors_setup();
 

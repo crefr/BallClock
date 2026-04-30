@@ -37,9 +37,11 @@ void hall_sensors_setup() {
 void hall_state::tick() {
     if (! magnet) return;
 
-    if (millis() - time > close_wait_time) {
+    if (time < 0) return;
+
+    if (static_cast<long>(millis()) - time > close_wait_time) {
         ball.close();
-        time = LONG_MAX/2;
+        time = -1;
     }
 }
 
